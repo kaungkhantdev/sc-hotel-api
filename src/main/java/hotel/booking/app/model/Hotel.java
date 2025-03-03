@@ -1,0 +1,56 @@
+package hotel.booking.app.model;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@ToString()
+@NoArgsConstructor
+@Entity()
+@Table(name = "hotels")
+public class Hotel {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(unique = true, nullable = false)
+    private String name;
+
+    @Column()
+    private String email;
+
+    @Column()
+    private String description;
+
+    @Column(columnDefinition = "TEXT")
+    private String address;
+
+    @Column()
+    private String city;
+
+    @Column()
+    private String state;
+
+    @Column()
+    private String country;
+
+    @Column()
+    private String contact_number;
+
+    @CreationTimestamp
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+}
