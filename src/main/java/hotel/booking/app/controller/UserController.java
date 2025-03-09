@@ -1,9 +1,12 @@
 package hotel.booking.app.controller;
 
+import hotel.booking.app.dto.response.AuthResponse;
 import hotel.booking.app.dto.response.UserResponse;
 import hotel.booking.app.model.User;
 import hotel.booking.app.service.UserService;
+import hotel.booking.app.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -20,9 +23,24 @@ public class UserController {
 
     // Accessible to any authenticated user
     @GetMapping("/me")
-    public ResponseEntity<String> getCurrentUser(@RequestParam String username) {
-        User user = userService.getUserByUsername(username);
-        return ResponseEntity.ok(user.getEmail());
+    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(@RequestParam String username) {
+        try {
+            User user = userService.getUserByUsername(username);
+
+            ApiResponse<UserResponse> data = new ApiResponse<>(
+                    "success",
+                    "user data",
+                    new UserResponse(user)
+            );
+            return ResponseEntity.ok(data);
+        } catch(Exception error) {
+            ApiResponse<UserResponse> errorResponse = new ApiResponse<>(
+                    "error",
+                    "Something went wrong",
+                    null
+            );
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+        }
     }
 
     // Accessible only to ADMIN or SUPER_ADMIN roles
