@@ -1,11 +1,12 @@
 package hotel.booking.app.controller;
 
-import hotel.booking.app.dto.response.AuthResponse;
 import hotel.booking.app.dto.response.UserResponse;
-import hotel.booking.app.model.User;
 import hotel.booking.app.service.UserService;
+import hotel.booking.app.util.ApiPaginationMetadata;
 import hotel.booking.app.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,12 +26,12 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(@RequestParam String username) {
         try {
-            User user = userService.getUserByUsername(username);
+            UserResponse user = userService.getUserByUsername(username);
 
             ApiResponse<UserResponse> data = new ApiResponse<>(
                     "success",
                     "user data",
-                    new UserResponse(user)
+                    user
             );
             return ResponseEntity.ok(data);
         } catch(Exception error) {
@@ -46,7 +47,25 @@ public class UserController {
     // Accessible only to ADMIN or SUPER_ADMIN roles
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Page users = userService.getAllUsers(PageRequest.of(page, size));
+
+        ApiPaginationMetadata paginationMetadata = new ApiPaginationMetadata(
+                users.getNumber(),
+                users.getSize(),
+                users.getTotalPages(),
+                users.getTotalElements()
+        );
+
+        ApiResponse<List<UserResponse>> data = new ApiResponse<>(
+                "success",
+                "user data",
+                users.getContent(),
+                paginationMetadata
+        );
+        return ResponseEntity.ok(data);
     }
 }
