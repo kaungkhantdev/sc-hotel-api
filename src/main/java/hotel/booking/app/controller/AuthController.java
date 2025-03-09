@@ -34,7 +34,7 @@ public class AuthController {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            authRequest.getUsername(), authRequest.getPassword()
+                            authRequest.getEmail(), authRequest.getPassword()
                     )
             );
             String token = tokenProvider.generateToken(authentication);

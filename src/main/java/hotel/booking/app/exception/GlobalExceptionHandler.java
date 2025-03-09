@@ -1,5 +1,6 @@
 package hotel.booking.app.exception;
 
+import hotel.booking.app.util.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -24,9 +25,14 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<Map<String, String>> handleAccessDeniedException(AccessDeniedException ex) {
+    public ResponseEntity<ApiResponse<String>> handleAccessDeniedException(AccessDeniedException ex) {
         Map<String, String> errors = new HashMap<>();
         errors.put("message", "You do not have permission to access this resource");
-        return new ResponseEntity<>(errors, HttpStatus.FORBIDDEN); // 403 Forbidden
+        ApiResponse<String> errorResponse = new ApiResponse<>(
+                "error",
+                "You do not have permission to access this resource",
+                null
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN); // 403 Forbidden
     }
 }
