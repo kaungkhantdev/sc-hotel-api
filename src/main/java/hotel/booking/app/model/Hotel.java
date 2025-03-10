@@ -42,8 +42,8 @@ public class Hotel {
     @Column()
     private String country;
 
-    @Column()
-    private String contact_number;
+    @Column(name = "contact_number")
+    private String contactNumber;
 
     @CreationTimestamp
     @Column(name = "created_at")
@@ -52,5 +52,4 @@ public class Hotel {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
 }
