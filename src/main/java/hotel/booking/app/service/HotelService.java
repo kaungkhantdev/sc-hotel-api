@@ -5,7 +5,6 @@ import hotel.booking.app.model.Hotel;
 import hotel.booking.app.repository.HotelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +14,11 @@ public class HotelService {
     private HotelRepository hotelRepository;
 
     public Hotel createHotel(HotelRequest request) {
+        Hotel conflicting = hotelRepository.findByName(request.getName());
+        if (conflicting != null) {
+            throw new Error("Name has already exited.");
+        }
+
         Hotel hotel = new Hotel();
         hotel.setName(request.getName());
         hotel.setEmail(request.getEmail());
@@ -28,6 +32,11 @@ public class HotelService {
     }
 
     public Hotel updateHotel(Long id, HotelRequest request) {
+        Hotel conflicting = hotelRepository.findByName(request.getName());
+        if (conflicting != null) {
+            throw new Error("Name has already exited.");
+        }
+
         return hotelRepository.findById(id).map(hotel -> {
             hotel.setName(request.getName());
             hotel.setEmail(request.getEmail());
@@ -45,8 +54,7 @@ public class HotelService {
         hotelRepository.deleteById(id);
     }
 
-    public Page<Hotel> getAllHotels(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<Hotel> getAllHotels(Pageable pageable) {
         return hotelRepository.findAll(pageable);
     }
 
