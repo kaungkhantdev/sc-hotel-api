@@ -18,16 +18,16 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/hotels")
 public class AdminHotelController {
+
     @Autowired
     private HotelService hotelService;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
     public ResponseEntity<ApiResponse<Hotel>> createHotel(@Valid @RequestBody HotelRequest request) {
-        Hotel createdData = hotelService.createHotel(request);
-        ApiResponse<Hotel> data = ApiResponse.<Hotel>success("created", createdData, null);
-
-        return ResponseEntity.ok(data);
+        Hotel createdHotel = hotelService.createHotel(request);
+        ApiResponse<Hotel> response = ApiResponse.success("Hotel created successfully", createdHotel, null);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping
@@ -36,50 +36,38 @@ public class AdminHotelController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        // ✅ Define generic type for Page
         Page<Hotel> hotelPage = hotelService.getAllHotels(PageRequest.of(page, size));
 
-        // ✅ Ensure correct type inference
-        ApiResponse<List<Hotel>> data = ApiResponse.<List<Hotel>>success(
-                "user data",
-                hotelPage.getContent(),  // Returns List<Hotel>
-                new ApiPaginationMetadata(
-                        hotelPage.getNumber(),
-                        hotelPage.getSize(),
-                        hotelPage.getTotalPages(),
-                        hotelPage.getTotalElements()
-                )
+        ApiResponse<List<Hotel>> response = ApiResponse.success(
+                "Hotels retrieved successfully",
+                hotelPage.getContent(),
+                new ApiPaginationMetadata(hotelPage.getNumber(), hotelPage.getSize(), hotelPage.getTotalPages(), hotelPage.getTotalElements())
         );
 
-        return ResponseEntity.ok(data);
+        return ResponseEntity.ok(response);
     }
-
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
     public ResponseEntity<ApiResponse<Hotel>> getHotelById(@PathVariable Long id) {
         Hotel hotel = hotelService.getHotelById(id);
-        ApiResponse<Hotel> data = ApiResponse.<Hotel>success("get by id", hotel, null);
-        return ResponseEntity.ok(data);
-
+        ApiResponse<Hotel> response = ApiResponse.success("Hotel details retrieved successfully", hotel, null);
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
     public ResponseEntity<ApiResponse<Hotel>> updateHotel(@PathVariable Long id, @Valid @RequestBody HotelRequest request) {
-        Hotel hotel = hotelService.updateHotel(id, request);
-        ApiResponse<Hotel> data = ApiResponse.<Hotel>success("updated", hotel, null);
-        return ResponseEntity.ok(data);
-
+        Hotel updatedHotel = hotelService.updateHotel(id, request);
+        ApiResponse<Hotel> response = ApiResponse.success("Hotel updated successfully", updatedHotel, null);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_DELETE')")
-    public ResponseEntity<ApiResponse<Hotel>> deleteHotel(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteHotel(@PathVariable Long id) {
         hotelService.deleteHotel(id);
-        ApiResponse<Hotel> data = ApiResponse.<Hotel>success("deleted", null, null);
-        return ResponseEntity.ok(data);
-
+        ApiResponse<Void> response = ApiResponse.success("Hotel deleted successfully", null, null);
+        return ResponseEntity.ok(response);
     }
-
 }

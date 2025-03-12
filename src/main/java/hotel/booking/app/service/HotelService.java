@@ -10,14 +10,19 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class HotelService {
+
     @Autowired
     private HotelRepository hotelRepository;
 
-    public Hotel createHotel(HotelRequest request) {
-        Hotel conflicting = hotelRepository.findByName(request.getName());
-        if (conflicting != null) {
-            throw new Error("Name has already exited.");
+    // Extracted method to avoid code duplication
+    private void checkForExistingHotelName(String name) {
+        if (hotelRepository.findByName(name) != null) {
+            throw new Error("Hotel with this name already exists.");
         }
+    }
+
+    public Hotel createHotel(HotelRequest request) {
+        checkForExistingHotelName(request.getName());
 
         Hotel hotel = new Hotel();
         hotel.setName(request.getName());
@@ -28,26 +33,25 @@ public class HotelService {
         hotel.setState(request.getState());
         hotel.setCountry(request.getCountry());
         hotel.setContactNumber(request.getContactNumber());
+
         return hotelRepository.save(hotel);
     }
 
     public Hotel updateHotel(Long id, HotelRequest request) {
-        Hotel conflicting = hotelRepository.findByName(request.getName());
-        if (conflicting != null) {
-            throw new Error("Name has already exited.");
-        }
+        checkForExistingHotelName(request.getName());
 
-        return hotelRepository.findById(id).map(hotel -> {
-            hotel.setName(request.getName());
-            hotel.setEmail(request.getEmail());
-            hotel.setDescription(request.getDescription());
-            hotel.setAddress(request.getAddress());
-            hotel.setCity(request.getCity());
-            hotel.setState(request.getState());
-            hotel.setCountry(request.getCountry());
-            hotel.setContactNumber(request.getContactNumber());
-            return hotelRepository.save(hotel);
-        }).orElse(null);
+        return hotelRepository.findById(id)
+                .map(hotel -> {
+                    hotel.setName(request.getName());
+                    hotel.setEmail(request.getEmail());
+                    hotel.setDescription(request.getDescription());
+                    hotel.setAddress(request.getAddress());
+                    hotel.setCity(request.getCity());
+                    hotel.setState(request.getState());
+                    hotel.setCountry(request.getCountry());
+                    hotel.setContactNumber(request.getContactNumber());
+                    return hotelRepository.save(hotel);
+                }).orElseThrow(() -> new Error("Hotel not found with id: " + id));
     }
 
     public void deleteHotel(Long id) {
@@ -59,6 +63,7 @@ public class HotelService {
     }
 
     public Hotel getHotelById(Long id) {
-        return hotelRepository.findById(id).orElse(null);
+        return hotelRepository.findById(id)
+                .orElseThrow(() -> new Error("Hotel not found with id: " + id));
     }
 }
