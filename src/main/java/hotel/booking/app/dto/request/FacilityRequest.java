@@ -9,7 +9,6 @@ import lombok.Setter;
 @Setter
 public class FacilityRequest {
     @NotBlank(message = "Facility name is required")
-    @Max(255)
     private String name;
 
     private String description;

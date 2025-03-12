@@ -4,6 +4,8 @@ import hotel.booking.app.dto.request.FacilityRequest;
 import hotel.booking.app.model.Facility;
 import hotel.booking.app.repository.FacilityRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -37,7 +39,7 @@ public class FacilityService {
                 }).orElseThrow(() -> new Error("Facility not found with id: " + id));
     }
 
-    public void deleteHotel(Long id) {
+    public void deleteFacility(Long id) {
         facilityRepository.deleteById(id);
     }
 
@@ -46,4 +48,7 @@ public class FacilityService {
                 .orElseThrow(() -> new Error("Facility not found with id: " + id));
     }
 
+    public Page<Facility> getAllFacilities(Pageable pageable) {
+        return facilityRepository.findAll(pageable);
+    }
 }
