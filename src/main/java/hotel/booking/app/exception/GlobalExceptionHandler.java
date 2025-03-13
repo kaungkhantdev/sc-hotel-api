@@ -35,4 +35,15 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN); // 403 Forbidden
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<String>> handleGeneralException(Exception ex) {
+        Throwable rootCause = ex.getCause() != null ? ex.getCause() : ex;
+        ApiResponse<String> response = new ApiResponse<>(
+                "error",
+                rootCause.getMessage(),
+                null
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
 }
