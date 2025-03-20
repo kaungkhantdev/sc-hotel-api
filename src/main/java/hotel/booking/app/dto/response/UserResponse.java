@@ -2,10 +2,14 @@ package hotel.booking.app.dto.response;
 
 import hotel.booking.app.model.Role;
 import hotel.booking.app.model.User;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Getter
+@Setter
 public class UserResponse {
     private Long id;
     private String email;
@@ -25,12 +29,4 @@ public class UserResponse {
                 .map(Role::getName)
                 .collect(Collectors.toList());
     }
-
-    // ✅ Add Getters
-    public Long getId() { return id; }
-    public String getEmail() { return email; }
-    public String getFirstName() { return firstName; }
-    public String getLastName() { return lastName; }
-    public List<String> getRoles() { return roles; }
-
 }
