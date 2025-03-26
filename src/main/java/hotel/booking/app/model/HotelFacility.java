@@ -21,11 +21,13 @@ public class HotelFacility {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(name = "hotel_id")
-    private long hotelId;
+    @ManyToOne
+    @JoinColumn(name = "hotel_id", referencedColumnName = "id")
+    private Hotel hotel;
 
-    @Column(name = "facility_id")
-    private long facilityId;
+    @ManyToOne
+    @JoinColumn(name = "facility_id", referencedColumnName = "id")
+    private Facility facility;
 
     @CreationTimestamp
     @Column(name = "created_at")
@@ -34,4 +36,9 @@ public class HotelFacility {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    public HotelFacility(Hotel hotel, Facility facility) {
+        this.hotel = hotel;
+        this.facility = facility;
+    }
 }
