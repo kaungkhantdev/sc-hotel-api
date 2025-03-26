@@ -35,6 +35,18 @@ public class HotelService {
     public Hotel createHotel(HotelRequest request) {
         checkForExistingHotelName(request.getName());
 
+        Hotel hotel = buildHotelFromRequest(request);
+
+        final Hotel savedHotel = hotelRepository.save(hotel);
+
+        if (hasFacilities(request)) {
+            saveHotelFacilities(savedHotel, request.getFacilityIds());
+        }
+
+        return savedHotel;
+    }
+
+    private Hotel buildHotelFromRequest(HotelRequest request) {
         Hotel hotel = new Hotel();
         hotel.setName(request.getName());
         hotel.setEmail(request.getEmail());
@@ -44,21 +56,24 @@ public class HotelService {
         hotel.setState(request.getState());
         hotel.setCountry(request.getCountry());
         hotel.setContactNumber(request.getContactNumber());
+        return hotel;
+    }
 
-        final Hotel savedHotel = hotelRepository.save(hotel);
+    private boolean hasFacilities(HotelRequest request) {
+        return request.getFacilityIds() != null && !request.getFacilityIds().isEmpty();
+    }
 
-        if (request.getFacilityIds() != null && !request.getFacilityIds().isEmpty()) {
-            List<HotelFacility> facilities = request.getFacilityIds().stream()
-                    .map(facilityId -> {
-                        Facility facility = facilityRepository.findById(facilityId)
-                                .orElseThrow(() -> new RuntimeException("Facility not found with ID: " + facilityId));
-                        return new HotelFacility(savedHotel, facility);
-                    })
-                    .toList();
-            hotelFacilityRepository.saveAll(facilities);
-        }
+    private void saveHotelFacilities(Hotel hotel, List<Long> facilityIds) {
+        List<HotelFacility> facilities = facilityIds.stream()
+                .map(facilityId -> createHotelFacility(hotel, facilityId))
+                .toList();
+        hotelFacilityRepository.saveAll(facilities);
+    }
 
-        return savedHotel;
+    private HotelFacility createHotelFacility(Hotel hotel, Long facilityId) {
+        Facility facility = facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new RuntimeException("Facility not found with ID: " + facilityId));
+        return new HotelFacility(hotel, facility);
     }
 
     public Hotel updateHotel(Long id, HotelUpdateRequest request) {

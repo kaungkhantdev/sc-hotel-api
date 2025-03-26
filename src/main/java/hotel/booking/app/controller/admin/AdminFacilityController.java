@@ -1,6 +1,7 @@
 package hotel.booking.app.controller.admin;
 
 import hotel.booking.app.dto.request.FacilityRequest;
+import hotel.booking.app.dto.request.FacilityUpdateRequest;
 import hotel.booking.app.model.Facility;
 import hotel.booking.app.service.FacilityService;
 import hotel.booking.app.util.ApiPaginationMetadata;
@@ -31,7 +32,7 @@ public class AdminFacilityController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
-    public ResponseEntity<ApiResponse<Facility>> updateFacility(@PathVariable Long id, @Valid @RequestBody FacilityRequest request) {
+    public ResponseEntity<ApiResponse<Facility>> updateFacility(@PathVariable Long id, @Valid @RequestBody FacilityUpdateRequest request) {
         Facility updatedFacility = facilityService.updateFacility(id, request);
         ApiResponse<Facility> response = ApiResponse.success("Facility updated successfully", updatedFacility, null);
         return ResponseEntity.ok(response);
