@@ -1,6 +1,7 @@
 package hotel.booking.app.service;
 
 import hotel.booking.app.dto.request.RoleRequest;
+import hotel.booking.app.dto.request.RoleUpdateRequest;
 import hotel.booking.app.dto.response.RoleResponse;
 import hotel.booking.app.model.Permission;
 import hotel.booking.app.model.Role;
@@ -17,57 +18,68 @@ import java.util.stream.Collectors;
 
 @Service
 public class RoleService {
+
     @Autowired
     private RoleRepository roleRepository;
 
     @Autowired
     private PermissionRepository permissionRepository;
 
-    public void checkForExistingRoleName(String name) {
-        if (roleRepository.findByName(name) != null) {
-            throw new Error("Role with this name already exists.");
-        }
+    // Check if a role with the given name already exists.
+    // If excludeRoleId is provided, skip checking that role.
+    public void checkForExistingRoleName(String name, Long excludeRoleId) {
+        roleRepository.findByName(name)
+                .filter(role -> excludeRoleId == null || role.getId() != excludeRoleId)
+                .ifPresent(role -> {
+                    throw new RuntimeException("Role with this name already exists.");
+                });
     }
 
     public Role createRole(RoleRequest request) {
-        checkForExistingRoleName(request.getName());
-        Set<Permission> permissions = request.getPermissionIds().stream()
-                .map(permissionRepository::findById)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toSet());
+        checkForExistingRoleName(request.getName(), null);
+        Set<Permission> permissions = getPermissions(request.getPermissionIds());
 
         Role role = new Role();
         role.setName(request.getName());
         role.setPermissions(permissions);
-        return  role;
+        return roleRepository.save(role);
     }
 
     public RoleResponse getRoleById(Long id) {
         return roleRepository.findById(id)
                 .map(RoleResponse::new)
-                .orElseThrow(() -> new Error("Role not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("Role not found with id: " + id));
     }
 
     public Page<RoleResponse> getAllRoles(Pageable pageable) {
         return roleRepository.findAll(pageable).map(RoleResponse::new);
     }
 
-    public Role updateRole(Long id, RoleRequest request) {
+    public Role updateRole(Long id, RoleUpdateRequest request) {
+        Role existingRole = roleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Role not found with id: " + id));
 
-        checkForExistingRoleName(request.getName());
-        Set<Permission> permissions = request.getPermissionIds().stream()
+        // Only check for duplicate name if a new name is provided
+        if (request.getName() != null) {
+            checkForExistingRoleName(request.getName(), id);
+            existingRole.setName(request.getName());
+        }
+
+        // Only update permissions if provided and not empty
+        if (request.getPermissionIds() != null && !request.getPermissionIds().isEmpty()) {
+            Set<Permission> permissions = getPermissions(request.getPermissionIds());
+            existingRole.setPermissions(permissions);
+        }
+
+        return roleRepository.save(existingRole);
+    }
+
+    // Helper method to fetch Permission objects from their IDs
+    private Set<Permission> getPermissions(Set<Long> permissionIds) {
+        return permissionIds.stream()
                 .map(permissionRepository::findById)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toSet());
-
-        return roleRepository.findById(id)
-                .map(role -> {
-                    role.setName(request.getName());
-                    role.setPermissions(permissions);
-                    return roleRepository.save(role);
-                }).orElseThrow(() -> new Error("Role not found with id: " + id));
-
     }
 }

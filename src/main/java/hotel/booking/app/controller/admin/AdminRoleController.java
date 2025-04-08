@@ -1,6 +1,7 @@
 package hotel.booking.app.controller.admin;
 
 import hotel.booking.app.dto.request.RoleRequest;
+import hotel.booking.app.dto.request.RoleUpdateRequest;
 import hotel.booking.app.dto.response.RoleResponse;
 import hotel.booking.app.model.Role;
 import hotel.booking.app.service.RoleService;
@@ -32,7 +33,7 @@ public class AdminRoleController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
-    public ResponseEntity<ApiResponse<Role>> updateRole(@PathVariable Long id, @Valid @RequestBody RoleRequest request) {
+    public ResponseEntity<ApiResponse<Role>> updateRole(@PathVariable Long id, @Valid @RequestBody RoleUpdateRequest request) {
         Role updatedRole = roleService.updateRole(id, request);
         ApiResponse<Role> response = ApiResponse.success("Role updated successfully", updatedRole, null);
         return ResponseEntity.ok(response);
