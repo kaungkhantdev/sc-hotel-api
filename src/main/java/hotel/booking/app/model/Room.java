@@ -30,7 +30,7 @@ public class Room {
     @Column(name = "price_per_night")
     private float pricePerNight;
 
-    @Column(columnDefinition = "TEXt")
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column()
@@ -38,6 +38,10 @@ public class Room {
 
     @Column()
     private boolean availability;
+
+    @ManyToOne
+    @JoinColumn(name = "room_type_id", referencedColumnName = "id")
+    private RoomType roomType;
 
     @CreationTimestamp
     @Column(name = "created_at")
