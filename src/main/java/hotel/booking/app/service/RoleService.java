@@ -35,7 +35,7 @@ public class RoleService {
                 });
     }
 
-    public Role createRole(RoleRequest request) {
+    public Role create(RoleRequest request) {
         checkForExistingRoleName(request.getName(), null);
         Set<Permission> permissions = getPermissions(request.getPermissionIds());
 
@@ -45,17 +45,17 @@ public class RoleService {
         return roleRepository.save(role);
     }
 
-    public RoleResponse getRoleById(Long id) {
+    public RoleResponse getById(Long id) {
         return roleRepository.findById(id)
                 .map(RoleResponse::new)
                 .orElseThrow(() -> new RuntimeException("Role not found with id: " + id));
     }
 
-    public Page<RoleResponse> getAllRoles(Pageable pageable) {
+    public Page<RoleResponse> getAll(Pageable pageable) {
         return roleRepository.findAll(pageable).map(RoleResponse::new);
     }
 
-    public Role updateRole(Long id, RoleUpdateRequest request) {
+    public Role update(Long id, RoleUpdateRequest request) {
         Role existingRole = roleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Role not found with id: " + id));
 

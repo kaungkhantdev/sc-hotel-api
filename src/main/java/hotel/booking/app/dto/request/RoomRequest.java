@@ -1,9 +1,8 @@
 package hotel.booking.app.dto.request;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,25 +11,27 @@ import java.util.List;
 @Getter
 @Setter
 public class RoomRequest {
-    @NotBlank(message = "Hotel id is required")
-    private long hotelId;
+    @NotNull(message = "Hotel id is required")
+    private Long hotelId;
 
-    @NotBlank(message = "Hotel name is required")
-    private String name;
+    @NotNull(message = "Room type id is required")
+    private Long roomTypeId;
 
-    @Email(message = "Invalid email format")
-    private String email;
+    @NotNull(message = "PricePerNight is required")
+    private Float pricePerNight;
+
+    @NotBlank(message = "Cover image is required")
+    private String coverImage;
+
+    @NotEmpty(message = "Additional photos are required")
+    private List<String> additionalPhotos;
 
     private String description;
 
-    @NotBlank(message = "Address is required")
-    private String address;
+    @NotNull(message = "Capacity is required")
+    private Long capacity;
 
-    @NotBlank(message = "City is required")
-    private String city;
+    @NotNull(message = "Availability must be specified")
+    private Boolean availability;
 
-    private String state;
-
-    @NotBlank(message = "Country is required")
-    private String country;
 }

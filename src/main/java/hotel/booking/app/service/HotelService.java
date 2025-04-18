@@ -32,7 +32,7 @@ public class HotelService {
         }
     }
 
-    public Hotel createHotel(HotelRequest request) {
+    public Hotel create(HotelRequest request) {
         checkForExistingHotelName(request.getName());
 
         Hotel hotel = buildHotelFromRequest(request);
@@ -76,7 +76,7 @@ public class HotelService {
         return new HotelFacility(hotel, facility);
     }
 
-    public Hotel updateHotel(Long id, HotelUpdateRequest request) {
+    public Hotel update(Long id, HotelUpdateRequest request) {
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Hotel not found with ID: " + id));
 
@@ -112,15 +112,15 @@ public class HotelService {
         hotelFacilityRepository.saveAll(facilities);
     }
 
-    public void deleteHotel(Long id) {
+    public void delete(Long id) {
         hotelRepository.deleteById(id);
     }
 
-    public Page<Hotel> getAllHotels(Pageable pageable) {
+    public Page<Hotel> getAll(Pageable pageable) {
         return hotelRepository.findAll(pageable);
     }
 
-    public Hotel getHotelById(Long id) {
+    public Hotel getById(Long id) {
         return hotelRepository.findById(id)
                 .orElseThrow(() -> new Error("Hotel not found with id: " + id));
     }

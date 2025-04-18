@@ -26,7 +26,7 @@ public class FacilityService {
         }
     }
 
-    public Facility createFacility(FacilityRequest request) {
+    public Facility create(FacilityRequest request) {
         // Check for duplicate name when creating a new facility.
         checkForExistingFacilityName(request.getName(), null);
 
@@ -37,10 +37,8 @@ public class FacilityService {
         return facilityRepository.save(facility);
     }
 
-    public Facility updateFacility(Long id, FacilityUpdateRequest request) {
-        Facility facility = facilityRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Facility not found with id: " + id));
-
+    public Facility update(Long id, FacilityUpdateRequest request) {
+        Facility facility = this.getById(id);
         // Only update the name if a new name is provided and it's different from the current name.
         if (request.getName() != null && !request.getName().equals(facility.getName())) {
             checkForExistingFacilityName(request.getName(), id);
@@ -55,16 +53,16 @@ public class FacilityService {
         return facilityRepository.save(facility);
     }
 
-    public void deleteFacility(Long id) {
+    public void delete(Long id) {
         facilityRepository.deleteById(id);
     }
 
-    public Facility getFacilityById(Long id) {
+    public Facility getById(Long id) {
         return facilityRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Facility not found with id: " + id));
     }
 
-    public Page<Facility> getAllFacilities(Pageable pageable) {
+    public Page<Facility> getAll(Pageable pageable) {
         return facilityRepository.findAll(pageable);
     }
 }
