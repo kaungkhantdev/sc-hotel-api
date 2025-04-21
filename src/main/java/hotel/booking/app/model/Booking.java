@@ -24,9 +24,6 @@ public class Booking {
     @Column(name = "user_id")
     private long userId;
 
-    @Column(name = "hotel_id")
-    private long hotelId;
-
     @Column(name = "room_id")
     private long roomId;
 

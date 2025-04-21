@@ -25,7 +25,7 @@ public class AdminFacilityController {
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
     public ResponseEntity<ApiResponse<Facility>> createFacility(@Valid @RequestBody FacilityRequest request) {
-        Facility createdFacility = facilityService.createFacility(request);
+        Facility createdFacility = facilityService.create(request);
         ApiResponse<Facility> response = ApiResponse.success("Facility created successfully", createdFacility, null);
         return ResponseEntity.ok(response);
     }
@@ -33,7 +33,7 @@ public class AdminFacilityController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
     public ResponseEntity<ApiResponse<Facility>> updateFacility(@PathVariable Long id, @Valid @RequestBody FacilityUpdateRequest request) {
-        Facility updatedFacility = facilityService.updateFacility(id, request);
+        Facility updatedFacility = facilityService.update(id, request);
         ApiResponse<Facility> response = ApiResponse.success("Facility updated successfully", updatedFacility, null);
         return ResponseEntity.ok(response);
     }
@@ -41,7 +41,7 @@ public class AdminFacilityController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
     public ResponseEntity<ApiResponse<Facility>> getFacilityById(@PathVariable Long id) {
-        Facility facility = facilityService.getFacilityById(id);
+        Facility facility = facilityService.getById(id);
         ApiResponse<Facility> response = ApiResponse.success("Facility details retrieved successfully", facility, null);
         return ResponseEntity.ok(response);
     }
@@ -52,7 +52,7 @@ public class AdminFacilityController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        Page<Facility> facilityPage = facilityService.getAllFacilities(PageRequest.of(page, size));
+        Page<Facility> facilityPage = facilityService.getAll(PageRequest.of(page, size));
         ApiResponse<List<Facility>> response = ApiResponse.success(
                 "Facility retrieved successfully",
                 facilityPage.getContent(),
@@ -64,7 +64,7 @@ public class AdminFacilityController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_DELETE')")
     public ResponseEntity<ApiResponse<Void>> deleteFacility(@PathVariable Long id) {
-        facilityService.deleteFacility(id);
+        facilityService.delete(id);
         ApiResponse<Void> response = ApiResponse.success("Facility deleted successfully", null, null);
         return ResponseEntity.ok(response);
     }

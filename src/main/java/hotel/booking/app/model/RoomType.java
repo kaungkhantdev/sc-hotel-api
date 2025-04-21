@@ -1,31 +1,32 @@
 package hotel.booking.app.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @ToString
 @Entity
-@Table(name = "loyalty_points")
-public class LoyaltyPoints {
+@Table(name = "room_types")
+public class RoomType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @Column()
-    private long points;
+    private String name;
 
-    @Column(name = "last_earned")
-    private String lastEarned;
+    @Column()
+    private String description;
+
+    @OneToMany(mappedBy = "roomType")
+    private List<Room> rooms;
 
     @CreationTimestamp
     @Column(name = "created_at")

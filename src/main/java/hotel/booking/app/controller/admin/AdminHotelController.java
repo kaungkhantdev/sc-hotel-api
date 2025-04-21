@@ -26,7 +26,7 @@ public class AdminHotelController {
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
     public ResponseEntity<ApiResponse<Hotel>> createHotel(@Valid @RequestBody HotelRequest request) {
-        Hotel createdHotel = hotelService.createHotel(request);
+        Hotel createdHotel = hotelService.create(request);
         ApiResponse<Hotel> response = ApiResponse.success("Hotel created successfully", createdHotel, null);
         return ResponseEntity.ok(response);
     }
@@ -37,7 +37,7 @@ public class AdminHotelController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Page<Hotel> hotelPage = hotelService.getAllHotels(PageRequest.of(page, size));
+        Page<Hotel> hotelPage = hotelService.getAll(PageRequest.of(page, size));
 
         ApiResponse<List<Hotel>> response = ApiResponse.success(
                 "Hotels retrieved successfully",
@@ -51,7 +51,7 @@ public class AdminHotelController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
     public ResponseEntity<ApiResponse<Hotel>> getHotelById(@PathVariable Long id) {
-        Hotel hotel = hotelService.getHotelById(id);
+        Hotel hotel = hotelService.getById(id);
         ApiResponse<Hotel> response = ApiResponse.success("Hotel details retrieved successfully", hotel, null);
         return ResponseEntity.ok(response);
     }
@@ -59,7 +59,7 @@ public class AdminHotelController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
     public ResponseEntity<ApiResponse<Hotel>> updateHotel(@PathVariable Long id, @Valid @RequestBody HotelUpdateRequest request) {
-        Hotel updatedHotel = hotelService.updateHotel(id, request);
+        Hotel updatedHotel = hotelService.update(id, request);
         ApiResponse<Hotel> response = ApiResponse.success("Hotel updated successfully", updatedHotel, null);
         return ResponseEntity.ok(response);
     }
@@ -67,7 +67,7 @@ public class AdminHotelController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_DELETE')")
     public ResponseEntity<ApiResponse<Void>> deleteHotel(@PathVariable Long id) {
-        hotelService.deleteHotel(id);
+        hotelService.delete(id);
         ApiResponse<Void> response = ApiResponse.success("Hotel deleted successfully", null, null);
         return ResponseEntity.ok(response);
     }

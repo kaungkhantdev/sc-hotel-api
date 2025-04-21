@@ -26,7 +26,7 @@ public class AdminRoleController {
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
     public ResponseEntity<ApiResponse<Role>> createRole(@Valid @RequestBody RoleRequest request) {
-        Role createdRole = roleService.createRole(request);
+        Role createdRole = roleService.create(request);
         ApiResponse<Role> response = ApiResponse.success("Role created successfully", createdRole, null);
         return ResponseEntity.ok(response);
     }
@@ -34,7 +34,7 @@ public class AdminRoleController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
     public ResponseEntity<ApiResponse<Role>> updateRole(@PathVariable Long id, @Valid @RequestBody RoleUpdateRequest request) {
-        Role updatedRole = roleService.updateRole(id, request);
+        Role updatedRole = roleService.update(id, request);
         ApiResponse<Role> response = ApiResponse.success("Role updated successfully", updatedRole, null);
         return ResponseEntity.ok(response);
     }
@@ -42,7 +42,7 @@ public class AdminRoleController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
     public ResponseEntity<ApiResponse<RoleResponse>> getRoleById(@PathVariable Long id) {
-        RoleResponse role = roleService.getRoleById(id);
+        RoleResponse role = roleService.getById(id);
         ApiResponse<RoleResponse> response = ApiResponse.success("Role details retrieved successfully", role, null);
         return ResponseEntity.ok(response);
     }
@@ -53,7 +53,7 @@ public class AdminRoleController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        Page<RoleResponse> rolePage = roleService.getAllRoles(PageRequest.of(page, size));
+        Page<RoleResponse> rolePage = roleService.getAll(PageRequest.of(page, size));
         ApiResponse<List<RoleResponse>> response = ApiResponse.success(
                 "Role retrieved successfully",
                 rolePage.getContent(),
