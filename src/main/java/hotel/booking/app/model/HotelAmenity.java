@@ -1,10 +1,7 @@
 package hotel.booking.app.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -15,29 +12,20 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @ToString
 @Entity
-@Table(name = "special_offers")
-public class SpecialOffer {
+@Table(name = "hotel_amenities")
+public class HotelAmenity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(name = "hotel_id")
-    private long hotelId;
-
     @Column()
-    private String title;
+    private String name;
 
     @Column()
     private String description;
 
-    @Column(name = "discount_percentage")
-    private String discountPercentage;
-
-    @Column(name = "start_date")
-    private String startDate;
-
-    @Column(name = "end_date")
-    private String endDate;
+    @Column(name = "is_free")
+    private Boolean isFree;
 
     @CreationTimestamp
     @Column(name = "created_at")
