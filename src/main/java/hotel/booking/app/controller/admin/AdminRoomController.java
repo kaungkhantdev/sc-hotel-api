@@ -1,12 +1,8 @@
 package hotel.booking.app.controller.admin;
 
-import hotel.booking.app.dto.request.HotelRequest;
-import hotel.booking.app.dto.request.HotelUpdateRequest;
 import hotel.booking.app.dto.request.RoomRequest;
 import hotel.booking.app.dto.request.RoomUpdateRequest;
-import hotel.booking.app.model.Hotel;
 import hotel.booking.app.model.Room;
-import hotel.booking.app.service.HotelService;
 import hotel.booking.app.service.RoomService;
 import hotel.booking.app.util.ApiPaginationMetadata;
 import hotel.booking.app.util.ApiResponse;

@@ -2,7 +2,6 @@ package hotel.booking.app.service;
 
 import hotel.booking.app.dto.request.RoomTypeRequest;
 import hotel.booking.app.dto.request.RoomTypeUpdateRequest;
-import hotel.booking.app.model.Facility;
 import hotel.booking.app.model.RoomType;
 import hotel.booking.app.repository.RoomTypeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
