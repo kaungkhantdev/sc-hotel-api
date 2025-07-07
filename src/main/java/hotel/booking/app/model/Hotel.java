@@ -55,8 +55,11 @@ public class Hotel {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "hotel", fetch = FetchType.LAZY)
-    private List<Amenity> hotelAmenities;
+    private List<Room> rooms;
 
     @OneToMany(mappedBy = "hotel", fetch = FetchType.LAZY)
-    private List<Room> rooms;
+    private List<Amenity> amenities;
+
+    @OneToMany(mappedBy = "hotel", fetch = FetchType.LAZY)
+    private List<Policy> policies;
 }

@@ -35,7 +35,7 @@ public class HotelResponse {
         this.state = hotel.getState();
         this.country = hotel.getCountry();
         this.contactNumber = hotel.getContactNumber();
-        this.hotelAmenities = hotel.getHotelAmenities().stream()
+        this.hotelAmenities = hotel.getAmenities().stream()
                 .map(AmenityResponse::new)
                 .collect(Collectors.toList());
         this.rooms = hotel.getRooms();
