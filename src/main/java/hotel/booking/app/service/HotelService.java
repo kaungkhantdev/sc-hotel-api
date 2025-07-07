@@ -2,6 +2,7 @@ package hotel.booking.app.service;
 
 import hotel.booking.app.dto.request.HotelRequest;
 import hotel.booking.app.dto.request.HotelUpdateRequest;
+import hotel.booking.app.dto.response.HotelResponse;
 import hotel.booking.app.model.Hotel;
 import hotel.booking.app.repository.HotelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,14 +23,14 @@ public class HotelService {
         }
     }
 
-    public Hotel create(HotelRequest request) {
+    public HotelResponse create(HotelRequest request) {
         checkForExistingHotelName(request.getName());
 
         Hotel hotel = buildHotelFromRequest(request);
 
         final Hotel savedHotel = hotelRepository.save(hotel);
 
-        return savedHotel;
+        return new HotelResponse(savedHotel);
     }
 
     private Hotel buildHotelFromRequest(HotelRequest request) {
@@ -46,13 +47,14 @@ public class HotelService {
     }
 
 
-    public Hotel update(Long id, HotelUpdateRequest request) {
+    public HotelResponse update(Long id, HotelUpdateRequest request) {
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Hotel not found with ID: " + id));
 
         updateHotelFields(hotel, request);
 
-        return hotelRepository.save(hotel);
+        Hotel updated = hotelRepository.save(hotel);
+        return new HotelResponse(updated);
     }
 
     private void updateHotelFields(Hotel hotel, HotelUpdateRequest request) {
@@ -71,11 +73,17 @@ public class HotelService {
         hotelRepository.deleteById(id);
     }
 
-    public Page<Hotel> getAll(Pageable pageable) {
-        return hotelRepository.findAll(pageable);
+    public Page<HotelResponse> getAll(Pageable pageable) {
+        return hotelRepository.findAll(pageable).map(HotelResponse::new);
     }
 
-    public Hotel getById(Long id) {
+    public HotelResponse getById(Long id) {
+        return hotelRepository.findById(id)
+                .map(HotelResponse::new)
+                .orElseThrow(() -> new Error("Hotel not found with id: " + id));
+    }
+
+    public Hotel checkExitHotel(Long id) {
         return hotelRepository.findById(id)
                 .orElseThrow(() -> new Error("Hotel not found with id: " + id));
     }

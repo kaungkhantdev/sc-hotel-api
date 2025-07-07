@@ -31,7 +31,7 @@ public class RoomService {
     }
 
     private Room buildRoomFromRequest(RoomRequest request) {
-        Hotel hotel = this.hotelService.getById(request.getHotelId());
+        Hotel hotel = this.hotelService.checkExitHotel(request.getHotelId());
         RoomType roomType = this.roomTypeService.getById(request.getRoomTypeId());
 
         Room room = new Room();
@@ -54,7 +54,7 @@ public class RoomService {
 
     private void updateRoomFields(Room room, RoomUpdateRequest request) {
         if (request.getHotelId() != null) {
-            Hotel hotel = this.hotelService.getById(request.getHotelId());
+            Hotel hotel = this.hotelService.checkExitHotel(request.getHotelId());
             room.setHotel(hotel);
         }
 

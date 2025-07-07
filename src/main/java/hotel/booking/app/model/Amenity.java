@@ -16,10 +16,13 @@ import java.time.LocalDateTime;
 public class Amenity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column()
     private String name;
+
+    @Column()
+    private String icon;
 
     @Column()
     private String description;
