@@ -1,7 +1,7 @@
 package hotel.booking.app.service;
 
 import hotel.booking.app.dto.request.RoomTypeRequest;
-import hotel.booking.app.dto.request.RoomTypeUpdateRequest;
+import hotel.booking.app.dto.response.RoomTypeResponse;
 import hotel.booking.app.model.RoomType;
 import hotel.booking.app.repository.RoomTypeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,17 +21,19 @@ public class RoomTypeService {
         }
     }
 
-    public RoomType create(RoomTypeRequest request) {
+    public RoomTypeResponse create(RoomTypeRequest request) {
         checkForExistingRoomType(request.getName(), null);
 
         RoomType roomType = new RoomType();
         roomType.setName(request.getName());
         roomType.setDescription(request.getDescription());
-        return roomTypeRepository.save(roomType);
+        RoomType saved = roomTypeRepository.save(roomType);
+        return new RoomTypeResponse(saved);
     }
 
-    public RoomType update(Long id, RoomTypeUpdateRequest request) {
-        RoomType roomType = this.getById(id);
+    public RoomTypeResponse update(Long id, RoomTypeRequest request) {
+        RoomType roomType =  checkRoomTypeById(id);
+
         if (request.getName() != null && !request.getName().equals(roomType.getName())) {
             checkForExistingRoomType(request.getName(), id);
             roomType.setName(request.getName());
@@ -41,10 +43,17 @@ public class RoomTypeService {
             roomType.setDescription(request.getDescription());
         }
 
-        return roomTypeRepository.save(roomType);
+        RoomType updated = roomTypeRepository.save(roomType);
+        return new RoomTypeResponse(updated);
     }
 
-    public RoomType getById(Long id) {
+    public RoomTypeResponse getById(Long id) {
+        return roomTypeRepository.findById(id)
+                .map(RoomTypeResponse::new)
+                .orElseThrow(() -> new Error("Room type not found with id: " + id));
+    }
+
+    public RoomType checkRoomTypeById(Long id) {
         return roomTypeRepository.findById(id)
                 .orElseThrow(() -> new Error("Room type not found with id: " + id));
     }
@@ -53,7 +62,7 @@ public class RoomTypeService {
         roomTypeRepository.deleteById(id);
     }
 
-    public Page<RoomType> getAll(Pageable pageable) {
-        return roomTypeRepository.findAll(pageable);
+    public Page<RoomTypeResponse> getAll(Pageable pageable) {
+        return roomTypeRepository.findAll(pageable).map(RoomTypeResponse::new);
     }
 }

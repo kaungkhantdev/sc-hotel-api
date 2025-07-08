@@ -8,13 +8,13 @@ import lombok.Setter;
 @Getter
 @Setter
 public class PolicyRequest {
-    @NotBlank(message = "Amenity key is required")
-    private String key;
+    @NotBlank(message = "Policy key is required")
+    private String policyKey;
 
-    @NotBlank(message = "Amenity value is required")
-    private String value;
+    @NotBlank(message = "Policy value is required")
+    private String policyValue;
 
-    private String keyIcon;
+    private String icon;
 
     @NotNull(message = "Hotel id is not null")
     private Long hotelId;

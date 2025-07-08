@@ -1,7 +1,7 @@
 package hotel.booking.app.service;
 
 import hotel.booking.app.dto.request.RoomRequest;
-import hotel.booking.app.dto.request.RoomUpdateRequest;
+import hotel.booking.app.dto.response.RoomResponse;
 import hotel.booking.app.model.Hotel;
 import hotel.booking.app.model.Room;
 import hotel.booking.app.model.RoomType;
@@ -10,9 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class RoomService {
@@ -25,61 +22,63 @@ public class RoomService {
     @Autowired
     private HotelService hotelService;
 
-    public Room create(RoomRequest request) {
+    public RoomResponse create(RoomRequest request) {
         Room room = buildRoomFromRequest(request);
-        return roomRepository.save(room);
+        Room saved = roomRepository.save(room);
+        return new RoomResponse(saved);
     }
 
     private Room buildRoomFromRequest(RoomRequest request) {
         Hotel hotel = this.hotelService.checkExitHotel(request.getHotelId());
-        RoomType roomType = this.roomTypeService.getById(request.getRoomTypeId());
+        RoomType roomType = this.roomTypeService.checkRoomTypeById(request.getRoomTypeId());
 
         Room room = new Room();
         room.setRoomType(roomType);
         room.setHotel(hotel);
         room.setPricePerNight(request.getPricePerNight());
         room.setDescription(request.getDescription());
-        room.setCapacity(request.getCapacity());
+        room.setQuantity(request.getQuantity());
+        room.setRoomNumber(request.getRoomNumber());
         room.setAvailability(request.getAvailability());
-        room.setCoverImage(request.getCoverImage());
-        room.setAdditionalPhotos(request.getAdditionalPhotos());
         return  room;
     }
 
-    public Room update(Long id, RoomUpdateRequest request) {
-        Room room = this.getById(id);
+    public RoomResponse update(Long id, RoomRequest request) {
+        Room room = this.checkRoomById(id);
         updateRoomFields(room, request);
-        return  roomRepository.save(room);
+        Room saved =  roomRepository.save(room);
+        return new RoomResponse(saved);
     }
 
-    private void updateRoomFields(Room room, RoomUpdateRequest request) {
-        if (request.getHotelId() != null) {
-            Hotel hotel = this.hotelService.checkExitHotel(request.getHotelId());
-            room.setHotel(hotel);
-        }
+    private void updateRoomFields(Room room, RoomRequest request) {
+        Hotel hotel = this.hotelService.checkExitHotel(request.getHotelId());
+        RoomType roomType = this.roomTypeService.checkRoomTypeById(request.getRoomTypeId());
 
-        if (request.getRoomTypeId() != null) {
-            RoomType roomType = this.roomTypeService.getById(request.getRoomTypeId());
-            room.setRoomType(roomType);
-        }
-        if (request.getPricePerNight() != null) room.setPricePerNight(request.getPricePerNight());
-        if (request.getCoverImage() != null) room.setCoverImage(request.getCoverImage());
-        if (request.getAdditionalPhotos() != null) room.setAdditionalPhotos(request.getAdditionalPhotos());
-        if (request.getDescription() != null) room.setDescription(request.getDescription());
-        if (request.getCapacity() != null) room.setCapacity(request.getCapacity());
-        if (request.getAvailability() != null) room.setAvailability(request.getAvailability());
+        room.setRoomType(roomType);
+        room.setHotel(hotel);
+        room.setPricePerNight(request.getPricePerNight());
+        room.setDescription(request.getDescription());
+        room.setQuantity(request.getQuantity());
+        room.setRoomNumber(request.getRoomNumber());
+        room.setAvailability(request.getAvailability());
     }
 
     public void delete(Long id) {
         roomRepository.deleteById(id);
     }
 
-    public Page<Room> getAll(Pageable pageable) {
-        return roomRepository.findAll(pageable);
+    public Page<RoomResponse> getAll(Pageable pageable) {
+        return roomRepository.findAll(pageable).map(RoomResponse::new);
     }
 
-    public Room getById(Long id) {
+    public Room checkRoomById(Long id) {
         return roomRepository.findById(id)
+                .orElseThrow(() -> new Error("Room not found with id: " + id));
+    }
+
+    public RoomResponse getById(Long id) {
+        return roomRepository.findById(id)
+                .map(RoomResponse::new)
                 .orElseThrow(() -> new Error("Room not found with id: " + id));
     }
 }

@@ -6,6 +6,8 @@ import hotel.booking.app.model.Hotel;
 import hotel.booking.app.model.Policy;
 import hotel.booking.app.repository.PolicyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,9 +23,9 @@ public class PolicyService {
         Hotel hotel = hotelService.checkExitHotel(request.getHotelId());
 
         Policy policy = new Policy();
-        policy.setKey(request.getKey());
-        policy.setValue(request.getValue());
-        policy.setKeyIcon(request.getKeyIcon());
+        policy.setPolicyKey(request.getPolicyKey());
+        policy.setPolicyValue(request.getPolicyValue());
+        policy.setIcon(request.getIcon());
         policy.setHotel(hotel);
 
         return policy;
@@ -33,9 +35,9 @@ public class PolicyService {
         // hotel
         Hotel hotel = hotelService.checkExitHotel(request.getHotelId());
 
-        policy.setKey(request.getKey());
-        policy.setValue(request.getValue());
-        policy.setKeyIcon(request.getKeyIcon());
+        policy.setPolicyKey(request.getPolicyKey());
+        policy.setPolicyValue(request.getPolicyValue());
+        policy.setIcon(request.getIcon());
         policy.setHotel(hotel);
 
         return policy;
@@ -58,5 +60,15 @@ public class PolicyService {
 
         Policy saved = policyRepository.save(updatedPolicy);
         return new PolicyResponse(saved);
+    }
+
+    public PolicyResponse getById(Long id) {
+        return policyRepository.findById(id)
+                .map(PolicyResponse::new)
+                .orElseThrow(() -> new Error("Police not found with id: " + id));
+    }
+
+    public Page<PolicyResponse> getAll(Pageable pageable) {
+        return policyRepository.findAll(pageable).map(PolicyResponse::new);
     }
 }

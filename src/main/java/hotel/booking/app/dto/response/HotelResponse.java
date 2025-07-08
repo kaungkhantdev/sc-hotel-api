@@ -7,7 +7,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Getter
@@ -22,8 +24,9 @@ public class HotelResponse {
     private String state;
     private String country;
     private String contactNumber;
-    private List<AmenityResponse> hotelAmenities;
-    private List<Room> rooms;
+    private List<RoomResponse> rooms;
+    private List<AmenityResponse> amenities;
+    private List<PolicyResponse> policies;
 
     public HotelResponse(Hotel hotel) {
         this.id = hotel.getId();
@@ -35,9 +38,20 @@ public class HotelResponse {
         this.state = hotel.getState();
         this.country = hotel.getCountry();
         this.contactNumber = hotel.getContactNumber();
-        this.hotelAmenities = hotel.getAmenities().stream()
+        this.rooms = Optional.ofNullable(hotel.getRooms())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(RoomResponse::new)
+                .collect(Collectors.toList());
+        this.amenities = Optional.ofNullable(hotel.getAmenities())
+                .orElse(Collections.emptyList())
+                .stream()
                 .map(AmenityResponse::new)
                 .collect(Collectors.toList());
-        this.rooms = hotel.getRooms();
+        this.policies = Optional.ofNullable(hotel.getPolicies())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(PolicyResponse::new)
+                .collect(Collectors.toList());
     }
 }

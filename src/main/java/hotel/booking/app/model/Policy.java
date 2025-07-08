@@ -17,14 +17,14 @@ public class Policy {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "key_icon")
-    private String keyIcon;
-
     @Column
-    private String key;
+    private String icon;
 
-    @Column
-    private String value;
+    @Column(name = "policy_key")
+    private String policyKey;
+
+    @Column(name = "policy_value")
+    private String policyValue;
 
     @ManyToOne
     @JoinColumn(name = "hotel_id", referencedColumnName = "id")
