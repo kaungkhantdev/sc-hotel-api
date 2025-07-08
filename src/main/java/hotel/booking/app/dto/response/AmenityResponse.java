@@ -14,7 +14,8 @@ public class AmenityResponse {
     private String description;
     private String icon;
     private Boolean isFree;
-    private String hotel;
+    private Long hotelId;
+    private String hotelName;
 
     public AmenityResponse(Amenity amenity) {
         this.id = amenity.getId();
@@ -22,6 +23,7 @@ public class AmenityResponse {
         this.description = amenity.getDescription();
         this.isFree = amenity.getIsFree();
         this.icon = amenity.getIcon();
-        this.hotel = amenity.getHotel().getName();
+        this.hotelId = amenity.getHotel().getId();
+        this.hotelName = amenity.getHotel().getName();
     }
 }

@@ -54,9 +54,9 @@ public class AmenityService {
     public AmenityResponse update(Long id, AmenityRequest request) {
         Amenity amenity = checkAmenityById(id);
 
-        updateAmenity(amenity, request);
-        Amenity updated = amenityRepository.save(amenity);
-        return new AmenityResponse(updated);
+        Amenity updatedAmenity = updateAmenity(amenity, request);
+        Amenity saved = amenityRepository.save(updatedAmenity);
+        return new AmenityResponse(saved);
     }
 
     public Amenity checkAmenityById(Long id) {
