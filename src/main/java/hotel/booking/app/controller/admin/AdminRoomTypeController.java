@@ -1,12 +1,7 @@
 package hotel.booking.app.controller.admin;
 
-import hotel.booking.app.dto.request.FacilityRequest;
-import hotel.booking.app.dto.request.FacilityUpdateRequest;
 import hotel.booking.app.dto.request.RoomTypeRequest;
-import hotel.booking.app.dto.request.RoomTypeUpdateRequest;
-import hotel.booking.app.model.Facility;
-import hotel.booking.app.model.RoomType;
-import hotel.booking.app.service.FacilityService;
+import hotel.booking.app.dto.response.RoomTypeResponse;
 import hotel.booking.app.service.RoomTypeService;
 import hotel.booking.app.util.ApiPaginationMetadata;
 import hotel.booking.app.util.ApiResponse;
@@ -28,36 +23,36 @@ public class AdminRoomTypeController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
-    public ResponseEntity<ApiResponse<RoomType>> createRoomType(@Valid @RequestBody RoomTypeRequest request) {
-        RoomType createdRoomType = roomTypeService.create(request);
-        ApiResponse<RoomType> response = ApiResponse.success("Room type created successfully", createdRoomType, null);
+    public ResponseEntity<ApiResponse<RoomTypeResponse>> createRoomType(@Valid @RequestBody RoomTypeRequest request) {
+        RoomTypeResponse createdRoomType = roomTypeService.create(request);
+        ApiResponse<RoomTypeResponse> response = ApiResponse.success("Room type created successfully", createdRoomType, null);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
-    public ResponseEntity<ApiResponse<RoomType>> updateRoomType(@PathVariable Long id, @Valid @RequestBody RoomTypeUpdateRequest request) {
-        RoomType updatedRoomType = roomTypeService.update(id, request);
-        ApiResponse<RoomType> response = ApiResponse.success("Room type updated successfully", updatedRoomType, null);
+    public ResponseEntity<ApiResponse<RoomTypeResponse>> updateRoomType(@PathVariable Long id, @Valid @RequestBody RoomTypeRequest request) {
+        RoomTypeResponse updatedRoomType = roomTypeService.update(id, request);
+        ApiResponse<RoomTypeResponse> response = ApiResponse.success("Room type updated successfully", updatedRoomType, null);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
-    public ResponseEntity<ApiResponse<RoomType>> getRoomTypeById(@PathVariable Long id) {
-        RoomType roomType = roomTypeService.getById(id);
-        ApiResponse<RoomType> response = ApiResponse.success("Room type details retrieved successfully", roomType, null);
+    public ResponseEntity<ApiResponse<RoomTypeResponse>> getRoomTypeById(@PathVariable Long id) {
+        RoomTypeResponse roomType = roomTypeService.getById(id);
+        ApiResponse<RoomTypeResponse> response = ApiResponse.success("Room type details retrieved successfully", roomType, null);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
-    public ResponseEntity<ApiResponse<List<RoomType>>> getAllRoomType(
+    public ResponseEntity<ApiResponse<List<RoomTypeResponse>>> getAllRoomType(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        Page<RoomType> roomTypePage = roomTypeService.getAll(PageRequest.of(page, size));
-        ApiResponse<List<RoomType>> response = ApiResponse.success(
+        Page<RoomTypeResponse> roomTypePage = roomTypeService.getAll(PageRequest.of(page, size));
+        ApiResponse<List<RoomTypeResponse>> response = ApiResponse.success(
                 "Room type retrieved successfully",
                 roomTypePage.getContent(),
                 new ApiPaginationMetadata(roomTypePage.getNumber(), roomTypePage.getSize(), roomTypePage.getTotalPages(), roomTypePage.getTotalElements())

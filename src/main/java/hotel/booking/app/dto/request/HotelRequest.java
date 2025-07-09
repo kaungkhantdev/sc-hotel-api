@@ -33,8 +33,4 @@ public class HotelRequest {
 
     @NotBlank(message = "Contact number is required")
     private String contactNumber;
-
-    @NotNull(message = "Facility IDs must be provided")
-    @Size(min = 1, message = "Facility IDs must contain at least one element")
-    private List<Long> facilityIds;
 }
