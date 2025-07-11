@@ -1,17 +1,14 @@
 package hotel.booking.app.model;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -47,6 +44,9 @@ public class Room {
     @ManyToOne
     @JoinColumn(name = "hotel_id", referencedColumnName = "id")
     private Hotel hotel;
+
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
+    private List<Review> reviews;
 
     @CreationTimestamp
     @Column(name = "created_at")
