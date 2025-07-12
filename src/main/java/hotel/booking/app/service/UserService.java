@@ -39,4 +39,14 @@ public class UserService {
 
         return new UserResponse(user);
     }
+
+    public User findByUsername(String username) {
+        User user = userRepository.findByUserName(username);
+
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found");
+        }
+
+       return user;
+    }
 }
