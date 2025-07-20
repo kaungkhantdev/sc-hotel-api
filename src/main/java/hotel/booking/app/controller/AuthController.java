@@ -10,6 +10,7 @@ import hotel.booking.app.util.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -29,8 +30,8 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
-    @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> authenticateUser(@RequestBody AuthRequest authRequest) {
+    @PostMapping("/mobile/login")
+    public ResponseEntity<ApiResponse<AuthResponse>> authenticateUserMobile(@RequestBody AuthRequest authRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -52,13 +53,88 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@Valid @RequestBody UserRequest userDTO) {
+    @PostMapping("/mobile/register")
+    public ResponseEntity<ApiResponse<AuthResponse>> registerUserMobile(@Valid @RequestBody UserRequest userDTO) {
         try {
             User user = authService.registerUser(userDTO);
-            return new ResponseEntity<>("Created", HttpStatus.CREATED); // 201 Created
+
+            Authentication authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword());
+            String token = tokenProvider.generateToken(authentication);
+
+            ApiResponse<AuthResponse> data = new ApiResponse<>(
+                    "success",
+                    "token",
+                    new AuthResponse(token)
+            );
+
+            return ResponseEntity.ok(data); // 201 Created
         } catch (RuntimeException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);  // 400 Bad Request for duplicate email
+            System.out.println("error msg: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse<>("error", e.getMessage(), null, null));
+        }
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<String>> authenticateUser(@RequestBody AuthRequest authRequest) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            authRequest.getEmail(), authRequest.getPassword()
+                    )
+            );
+            String token = tokenProvider.generateToken(authentication);
+
+            // Create HTTP-only cookie
+            ResponseCookie cookie = ResponseCookie.from("access_token", token)
+                    .httpOnly(true)           // Makes it HTTP-only (not accessible via JavaScript)
+                    .secure(true)             // Only sent over HTTPS (set false for development)
+                    .path("/")                // Cookie available for entire domain
+                    .maxAge(7 * 24 * 60 * 60) // 7 days in seconds
+                    .sameSite("Strict")       // CSRF protection
+                    .build();
+
+            ApiResponse<String> data = new ApiResponse<>(
+                    "success",
+                    "Login successful",
+                    "User authenticated successfully"
+            );
+            return ResponseEntity.ok(data);
+        } catch (Exception e) {
+            System.out.println("error msg: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse<>("error", "Invalid credentials", null, null));
+        }
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<ApiResponse<String>> registerUser(@Valid @RequestBody UserRequest userDTO) {
+        try {
+            User user = authService.registerUser(userDTO);
+
+            Authentication authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword());
+            String token = tokenProvider.generateToken(authentication);
+
+            // Create HTTP-only cookie
+            ResponseCookie cookie = ResponseCookie.from("access_token", token)
+                    .httpOnly(true)           // Makes it HTTP-only (not accessible via JavaScript)
+                    .secure(true)             // Only sent over HTTPS (set false for development)
+                    .path("/")                // Cookie available for entire domain
+                    .maxAge(7 * 24 * 60 * 60) // 7 days in seconds
+                    .sameSite("Strict")       // CSRF protection
+                    .build();
+
+            ApiResponse<String> data = new ApiResponse<>(
+                    "success",
+                    "Login successful",
+                    "User authenticated successfully"
+            );
+
+            return ResponseEntity.ok(data); // 201 Created
+        } catch (RuntimeException e) {
+            System.out.println("error msg: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse<>("error", e.getMessage(), null, null));
         }
     }
 }
