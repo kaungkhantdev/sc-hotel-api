@@ -9,6 +9,7 @@ import hotel.booking.app.service.AuthService;
 import hotel.booking.app.util.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -99,7 +100,10 @@ public class AuthController {
                     "Login successful",
                     "User authenticated successfully"
             );
-            return ResponseEntity.ok(data);
+            // IMPORTANT: Actually add the cookie to the response
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                    .body(data);
         } catch (Exception e) {
             System.out.println("error msg: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
@@ -130,7 +134,10 @@ public class AuthController {
                     "User authenticated successfully"
             );
 
-            return ResponseEntity.ok(data); // 201 Created
+            // IMPORTANT: Actually add the cookie to the response
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                    .body(data);
         } catch (RuntimeException e) {
             System.out.println("error msg: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.FORBIDDEN)

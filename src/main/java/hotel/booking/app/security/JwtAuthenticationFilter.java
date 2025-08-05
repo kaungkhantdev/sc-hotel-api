@@ -50,6 +50,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return false;
     }
 
+    /**
+     * Extract JWT token from either Authorization header (Bearer token) or from cookies
+     */
+    private String extractToken(HttpServletRequest request) {
+        // First, try to get token from Authorization header
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            return header.substring(7);
+        }
+
+        // If no Bearer token, try to get from cookies
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("access_token".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+
+        return null;
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -65,24 +88,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // If route is not public, proceed with token validation
-        if (header == null || !header.startsWith("Bearer ")) {
-            sendErrorResponse(response, "Bearer token is missing or invalid");
+        // Extract token from either Authorization header or cookies
+        token = extractToken(request);
+
+        // If no token found in either location, send error
+        if (token == null) {
+            sendErrorResponse(response, "Authentication token is missing");
             return;
         }
 
-        if (header != null && header.startsWith("Bearer ")) {
-            token = header.substring(7);
-            try {
-                username = tokenProvider.getUserFromJWT(token);
-            } catch (Exception ex) {
-                // Log exception if needed
-                logger.warn("JWT Token does not begin with Bearer String");
-                sendErrorResponse(response, "Bearer token is missing or invalid");
-                return;
-            }
+        // Validate and extract username from token
+        try {
+            username = tokenProvider.getUserFromJWT(token);
+        } catch (Exception ex) {
+            logger.warn("Invalid JWT token: " + ex.getMessage());
+            sendErrorResponse(response, "Invalid authentication token");
+            return;
         }
 
+        // If username is valid and no authentication is set, proceed with authentication
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
             if (tokenProvider.validateToken(token)) {
