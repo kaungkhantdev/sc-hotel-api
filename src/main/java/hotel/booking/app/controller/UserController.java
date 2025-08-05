@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,8 +25,10 @@ public class UserController {
 
     // Accessible to any authenticated user
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(@RequestParam String username) {
+    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(Authentication authentication) {
         try {
+            // Get username from the authenticated user's token (secure)
+            String username = authentication.getName();
             UserResponse user = userService.getUserByUsername(username);
 
             ApiResponse<UserResponse> data = new ApiResponse<>(
