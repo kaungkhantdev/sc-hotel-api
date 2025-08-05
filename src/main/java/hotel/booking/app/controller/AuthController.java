@@ -32,7 +32,7 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/mobile/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> authenticateUserMobile(@RequestBody AuthRequest authRequest) {
+    public ResponseEntity<ApiResponse<AuthResponse>> loginUserMobile(@RequestBody AuthRequest authRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -77,7 +77,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<String>> authenticateUser(@RequestBody AuthRequest authRequest) {
+    public ResponseEntity<ApiResponse<String>> loginUser(@RequestBody AuthRequest authRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -99,6 +99,34 @@ public class AuthController {
                     "success",
                     "Login successful",
                     "User authenticated successfully"
+            );
+            // IMPORTANT: Actually add the cookie to the response
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                    .body(data);
+        } catch (Exception e) {
+            System.out.println("error msg: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse<>("error", "Invalid credentials", null, null));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<String>> logoutUser() {
+        try {
+            // Remove HTTP-only cookie
+            ResponseCookie cookie = ResponseCookie.from("access_token", "")
+                    .httpOnly(true)           // Makes it HTTP-only (not accessible via JavaScript)
+                    .secure(true)             // Only sent over HTTPS (set false for development)
+                    .path("/")                // Cookie available for entire domain
+                    .maxAge(7 * 24 * 60 * 60) // 7 days in seconds
+                    .sameSite("Strict")       // CSRF protection
+                    .build();
+
+            ApiResponse<String> data = new ApiResponse<>(
+                    "success",
+                    "Logout successful",
+                    "Logout successfully"
             );
             // IMPORTANT: Actually add the cookie to the response
             return ResponseEntity.ok()
