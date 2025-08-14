@@ -23,6 +23,4 @@ public class HotelUpdateRequest {
 
     private String country;
     private String contactNumber;
-
-    private List<Long> facilityIds;
 }

@@ -15,26 +15,17 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @ToString
 @Entity
-@Table(name = "discounts")
-public class Discount {
+@Table(name = "offerings")
+public class Offering {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
-    @Column()
-    private String code;
+    @Column
+    private String name;
 
-    @Column()
-    private String percentage;
-
-    @Column()
+    @Column
     private String description;
-
-    @Column(name = "start_date")
-    private String startDate;
-
-    @Column(name = "end_date")
-    private String endDate;
 
     @CreationTimestamp
     @Column(name = "created_at")
@@ -43,4 +34,8 @@ public class Discount {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @ManyToOne
+    @JoinColumn(name = "hotel_id", referencedColumnName = "id")
+    private Hotel hotel;
 }

@@ -20,16 +20,13 @@ public class RoomRequest {
     @NotNull(message = "PricePerNight is required")
     private Float pricePerNight;
 
-    @NotBlank(message = "Cover image is required")
-    private String coverImage;
-
-    @NotEmpty(message = "Additional photos are required")
-    private List<String> additionalPhotos;
-
     private String description;
 
+    @NotNull(message = "RoomNumber is required")
+    private String roomNumber;
+
     @NotNull(message = "Capacity is required")
-    private Long capacity;
+    private Long quantity;
 
     @NotNull(message = "Availability must be specified")
     private Boolean availability;

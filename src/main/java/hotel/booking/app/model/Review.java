@@ -1,6 +1,8 @@
 package hotel.booking.app.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,19 +17,31 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @ToString
 @Entity
-@Table(name = "hotel_facilities")
-public class HotelFacility {
+@Table(name = "reviews")
+public class Review {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
+
+    @Column(name = "comment", nullable = false)
+    private String comment;
+
+    @Column(name = "rate")
+    @Min(1)
+    @Max(10)
+    private Integer rate;
 
     @ManyToOne
     @JoinColumn(name = "hotel_id", referencedColumnName = "id")
     private Hotel hotel;
 
     @ManyToOne
-    @JoinColumn(name = "facility_id", referencedColumnName = "id")
-    private Facility facility;
+    @JoinColumn(name = "room_id", referencedColumnName = "id")
+    private Room room;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    private User user;
 
     @CreationTimestamp
     @Column(name = "created_at")
@@ -36,9 +50,4 @@ public class HotelFacility {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
-    public HotelFacility(Hotel hotel, Facility facility) {
-        this.hotel = hotel;
-        this.facility = facility;
-    }
 }

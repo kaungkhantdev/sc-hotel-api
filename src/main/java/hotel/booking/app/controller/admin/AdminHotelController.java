@@ -2,6 +2,7 @@ package hotel.booking.app.controller.admin;
 
 import hotel.booking.app.dto.request.HotelRequest;
 import hotel.booking.app.dto.request.HotelUpdateRequest;
+import hotel.booking.app.dto.response.HotelResponse;
 import hotel.booking.app.model.Hotel;
 import hotel.booking.app.service.HotelService;
 import hotel.booking.app.util.ApiPaginationMetadata;
@@ -25,21 +26,21 @@ public class AdminHotelController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
-    public ResponseEntity<ApiResponse<Hotel>> createHotel(@Valid @RequestBody HotelRequest request) {
-        Hotel createdHotel = hotelService.create(request);
-        ApiResponse<Hotel> response = ApiResponse.success("Hotel created successfully", createdHotel, null);
+    public ResponseEntity<ApiResponse<HotelResponse>> createHotel(@Valid @RequestBody HotelRequest request) {
+        HotelResponse createdHotel = hotelService.create(request);
+        ApiResponse<HotelResponse> response = ApiResponse.success("Hotel created successfully", createdHotel, null);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
-    public ResponseEntity<ApiResponse<List<Hotel>>> getAllHotels(
+    public ResponseEntity<ApiResponse<List<HotelResponse>>> getAllHotels(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Page<Hotel> hotelPage = hotelService.getAll(PageRequest.of(page, size));
+        Page<HotelResponse> hotelPage = hotelService.getAll(PageRequest.of(page, size));
 
-        ApiResponse<List<Hotel>> response = ApiResponse.success(
+        ApiResponse<List<HotelResponse>> response = ApiResponse.success(
                 "Hotels retrieved successfully",
                 hotelPage.getContent(),
                 new ApiPaginationMetadata(hotelPage.getNumber(), hotelPage.getSize(), hotelPage.getTotalPages(), hotelPage.getTotalElements())
@@ -50,17 +51,17 @@ public class AdminHotelController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_READ')")
-    public ResponseEntity<ApiResponse<Hotel>> getHotelById(@PathVariable Long id) {
-        Hotel hotel = hotelService.getById(id);
-        ApiResponse<Hotel> response = ApiResponse.success("Hotel details retrieved successfully", hotel, null);
+    public ResponseEntity<ApiResponse<HotelResponse>> getHotelById(@PathVariable Long id) {
+        HotelResponse hotel = hotelService.getById(id);
+        ApiResponse<HotelResponse> response = ApiResponse.success("Hotel details retrieved successfully", hotel, null);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') and hasAuthority('PERMISSION_WRITE')")
-    public ResponseEntity<ApiResponse<Hotel>> updateHotel(@PathVariable Long id, @Valid @RequestBody HotelUpdateRequest request) {
-        Hotel updatedHotel = hotelService.update(id, request);
-        ApiResponse<Hotel> response = ApiResponse.success("Hotel updated successfully", updatedHotel, null);
+    public ResponseEntity<ApiResponse<HotelResponse>> updateHotel(@PathVariable Long id, @Valid @RequestBody HotelUpdateRequest request) {
+        HotelResponse updatedHotel = hotelService.update(id, request);
+        ApiResponse<HotelResponse> response = ApiResponse.success("Hotel updated successfully", updatedHotel, null);
         return ResponseEntity.ok(response);
     }
 

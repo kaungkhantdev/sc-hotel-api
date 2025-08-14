@@ -2,28 +2,19 @@ package hotel.booking.app.service;
 
 import hotel.booking.app.dto.request.HotelRequest;
 import hotel.booking.app.dto.request.HotelUpdateRequest;
-import hotel.booking.app.model.Facility;
+import hotel.booking.app.dto.response.HotelResponse;
 import hotel.booking.app.model.Hotel;
-import hotel.booking.app.model.HotelFacility;
-import hotel.booking.app.repository.FacilityRepository;
-import hotel.booking.app.repository.HotelFacilityRepository;
 import hotel.booking.app.repository.HotelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class HotelService {
 
     @Autowired
     private HotelRepository hotelRepository;
-    @Autowired
-    private HotelFacilityRepository hotelFacilityRepository;
-    @Autowired
-    private FacilityRepository facilityRepository;
 
     // Extracted method to avoid code duplication
     private void checkForExistingHotelName(String name) {
@@ -32,18 +23,14 @@ public class HotelService {
         }
     }
 
-    public Hotel create(HotelRequest request) {
+    public HotelResponse create(HotelRequest request) {
         checkForExistingHotelName(request.getName());
 
         Hotel hotel = buildHotelFromRequest(request);
 
         final Hotel savedHotel = hotelRepository.save(hotel);
 
-        if (hasFacilities(request)) {
-            saveHotelFacilities(savedHotel, request.getFacilityIds());
-        }
-
-        return savedHotel;
+        return new HotelResponse(savedHotel);
     }
 
     private Hotel buildHotelFromRequest(HotelRequest request) {
@@ -59,35 +46,15 @@ public class HotelService {
         return hotel;
     }
 
-    private boolean hasFacilities(HotelRequest request) {
-        return request.getFacilityIds() != null && !request.getFacilityIds().isEmpty();
-    }
 
-    private void saveHotelFacilities(Hotel hotel, List<Long> facilityIds) {
-        List<HotelFacility> facilities = facilityIds.stream()
-                .map(facilityId -> createHotelFacility(hotel, facilityId))
-                .toList();
-        hotelFacilityRepository.saveAll(facilities);
-    }
-
-    private HotelFacility createHotelFacility(Hotel hotel, Long facilityId) {
-        Facility facility = facilityRepository.findById(facilityId)
-                .orElseThrow(() -> new RuntimeException("Facility not found with ID: " + facilityId));
-        return new HotelFacility(hotel, facility);
-    }
-
-    public Hotel update(Long id, HotelUpdateRequest request) {
+    public HotelResponse update(Long id, HotelUpdateRequest request) {
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Hotel not found with ID: " + id));
 
         updateHotelFields(hotel, request);
 
-        // Only update facilities if facilityIds are provided
-        if (request.getFacilityIds() != null && !request.getFacilityIds().isEmpty()) {
-            updateFacilities(hotel, request.getFacilityIds());
-        }
-
-        return hotelRepository.save(hotel);
+        Hotel updated = hotelRepository.save(hotel);
+        return new HotelResponse(updated);
     }
 
     private void updateHotelFields(Hotel hotel, HotelUpdateRequest request) {
@@ -101,26 +68,22 @@ public class HotelService {
         if (request.getContactNumber() != null) hotel.setContactNumber(request.getContactNumber());
     }
 
-    private void updateFacilities(Hotel hotel, List<Long> facilityIds) {
-        List<HotelFacility> facilities = facilityIds.stream()
-                .map(facilityId -> {
-                    Facility facility = facilityRepository.findById(facilityId)
-                            .orElseThrow(() -> new RuntimeException("Facility not found with ID: " + facilityId));
-                    return new HotelFacility(hotel, facility);
-                })
-                .toList();
-        hotelFacilityRepository.saveAll(facilities);
-    }
 
     public void delete(Long id) {
         hotelRepository.deleteById(id);
     }
 
-    public Page<Hotel> getAll(Pageable pageable) {
-        return hotelRepository.findAll(pageable);
+    public Page<HotelResponse> getAll(Pageable pageable) {
+        return hotelRepository.findAll(pageable).map(HotelResponse::new);
     }
 
-    public Hotel getById(Long id) {
+    public HotelResponse getById(Long id) {
+        return hotelRepository.findById(id)
+                .map(HotelResponse::new)
+                .orElseThrow(() -> new Error("Hotel not found with id: " + id));
+    }
+
+    public Hotel checkExitHotel(Long id) {
         return hotelRepository.findById(id)
                 .orElseThrow(() -> new Error("Hotel not found with id: " + id));
     }
